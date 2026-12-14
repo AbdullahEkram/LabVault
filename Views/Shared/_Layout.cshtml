@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LabVault</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-dot"></span> LabVault
+            </a>
+
+            <nav class="nav-links">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Equipment" asp-action="Index">Equipment Catalog</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Equipment" asp-action="Create">+ Add Equipment</a>
+                    }
+                }
+            </nav>
+
+            <div class="nav-auth">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="role-pill @(User.IsInRole("Admin") ? "role-admin" : "role-user")">
+                        @(User.IsInRole("Admin") ? "Admin" : "User")
+                    </span>
+                    <span class="user-email">@User.Identity.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline btn-sm">Login</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">Register</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; @DateTime.Now.Year LabVault — ASP.NET Core MVC &amp; Identity Project</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

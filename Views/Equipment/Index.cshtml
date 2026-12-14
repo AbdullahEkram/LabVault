@@ -1,0 +1,124 @@
+@model IEnumerable<EquipmentItem>
+@{
+    ViewData["Title"] = "Equipment Catalog";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <div>
+        <h1>Equipment Catalog</h1>
+        <p class="muted">
+            Showing <strong id="visibleCount">@Model.Count()</strong> items
+            @if (!isAdmin)
+            {
+                <span>(Read-only User view)</span>
+            }
+        </p>
+    </div>
+
+    @if (isAdmin)
+    {
+        <div class="actions">
+            <button type="button" id="toggleQuickAddBtn" class="btn btn-outline">+ Quick Add (AJAX)</button>
+            <a asp-action="Create" class="btn btn-primary">+ Full Create Form</a>
+        </div>
+    }
+</div>
+
+@if (isAdmin)
+{
+    <section id="quickAddPanel" class="card quick-add-panel hidden">
+        <h3>Quick Add Equipment (No Page Refresh)</h3>
+        <form id="quickAddForm" class="quick-grid" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="qaName">Name</label>
+                <input id="qaName" type="text" class="form-control" data-validate="required" placeholder="e.g., Logic Analyzer" />
+                <span class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label for="qaCategory">Category</label>
+                <input id="qaCategory" type="text" class="form-control" data-validate="required" placeholder="e.g., Electronics" />
+                <span class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label for="qaSerial">Serial Number</label>
+                <input id="qaSerial" type="text" class="form-control" data-validate="required" placeholder="e.g., LV-EL-4020" />
+                <span class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label for="qaQuantity">Quantity</label>
+                <input id="qaQuantity" type="number" min="0" value="1" class="form-control" data-validate="required number" />
+                <span class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label for="qaCondition">Condition</label>
+                <select id="qaCondition" class="form-control">
+                    <option value="New">New</option>
+                    <option value="Good" selected>Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Maintenance">Maintenance</option>
+                </select>
+            </div>
+            <div class="form-group quick-submit">
+                <button type="submit" class="btn btn-primary">Add Item</button>
+            </div>
+        </form>
+    </section>
+}
+
+<section class="card toolbar">
+    <input type="text" id="searchInput" class="form-control" placeholder="Search by name, serial number, or category..." />
+    <select id="categoryFilter" class="form-control">
+        <option value="">All Categories</option>
+        @foreach (var cat in Model.Select(m => m.Category).Distinct().OrderBy(c => c))
+        {
+            <option value="@cat">@cat</option>
+        }
+    </select>
+</section>
+
+<div class="card table-card">
+    <table class="data-table" id="equipmentTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Serial #</th>
+                <th>Qty</th>
+                <th>Condition</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr data-id="@item.Id" data-name="@item.Name.ToLower()" data-category="@item.Category" data-serial="@item.SerialNumber.ToLower()">
+                    <td><strong>@item.Name</strong></td>
+                    <td>@item.Category</td>
+                    <td><code>@item.SerialNumber</code></td>
+                    <td>@item.Quantity</td>
+                    <td>@item.Condition</td>
+                    <td>
+                        <span class="badge @(item.IsAvailable ? "badge-success" : "badge-warning")">
+                            @(item.IsAvailable ? "Available" : "Unavailable")
+                        </span>
+                    </td>
+                    <td class="row-actions">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline">Details</a>
+                        @if (isAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline">Edit</a>
+                            <button type="button" class="btn btn-sm btn-danger js-quick-delete" data-id="@item.Id">Delete</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<form id="antiForgeryForm" class="hidden">
+    @Html.AntiForgeryToken()
+</form>

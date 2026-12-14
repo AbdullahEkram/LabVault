@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Home";
+    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+@if (!isAuthenticated)
+{
+    <section class="hero card">
+        <span class="badge badge-neutral">ASP.NET Core MVC + Identity</span>
+        <h1>Welcome to LabVault</h1>
+        <p class="subtitle">
+            A clean, role-based university lab equipment inventory system. Sign in or register to explore available hardware and lab gear.
+        </p>
+        <div class="actions">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Login</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline">Create Account</a>
+        </div>
+    </section>
+}
+else if (isAdmin)
+{
+    <section class="hero hero-admin card">
+        <span class="badge badge-admin">Admin Control Center</span>
+        <h1>Welcome back, Administrator</h1>
+        <p class="subtitle">
+            You have full CRUD access to create, update, and remove lab equipment, as well as manage live inventory updates.
+        </p>
+        <div class="actions">
+            <a asp-controller="Equipment" asp-action="Index" class="btn btn-primary">Manage Equipment</a>
+            <a asp-controller="Equipment" asp-action="Create" class="btn btn-outline">+ Add New Item</a>
+        </div>
+    </section>
+}
+else
+{
+    <section class="hero hero-user card">
+        <span class="badge badge-user">Member Workspace</span>
+        <h1>Welcome, @User.Identity?.Name</h1>
+        <p class="subtitle">
+            You are signed in with standard User access. You can browse and search all lab equipment and view item specifications.
+        </p>
+        <div class="actions">
+            <a asp-controller="Equipment" asp-action="Index" class="btn btn-primary">Browse Equipment Catalog</a>
+        </div>
+    </section>
+}
+
+<section class="stats-grid">
+    <div class="stat-card card">
+        <span class="stat-label">Total Equipment</span>
+        <strong class="stat-value">@ViewBag.TotalItems</strong>
+    </div>
+    <div class="stat-card card">
+        <span class="stat-label">Available Now</span>
+        <strong class="stat-value">@ViewBag.AvailableItems</strong>
+    </div>
+    <div class="stat-card card">
+        <span class="stat-label">Categories</span>
+        <strong class="stat-value">@ViewBag.CategoriesCount</strong>
+    </div>
+</section>

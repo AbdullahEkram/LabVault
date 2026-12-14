@@ -1,0 +1,56 @@
+@model EquipmentItem
+@{
+    ViewData["Title"] = "Add Equipment";
+}
+
+<div class="card form-card">
+    <h2>Add New Equipment</h2>
+    <form asp-action="Create" method="post" class="validated-form" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="form-control" data-validate="required" />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Category"></label>
+            <input asp-for="Category" class="form-control" data-validate="required" />
+            <span asp-validation-for="Category" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="SerialNumber"></label>
+            <input asp-for="SerialNumber" class="form-control" data-validate="required" />
+            <span asp-validation-for="SerialNumber" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Quantity"></label>
+            <input asp-for="Quantity" type="number" min="0" class="form-control" data-validate="required number" />
+            <span asp-validation-for="Quantity" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Condition"></label>
+            <select asp-for="Condition" class="form-control">
+                <option value="New">New</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Maintenance">Maintenance</option>
+            </select>
+        </div>
+
+        <div class="form-check">
+            <input asp-for="IsAvailable" type="checkbox" checked />
+            <label asp-for="IsAvailable"></label>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Save Equipment</button>
+            <a asp-action="Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,18 @@
+@model EquipmentItem
+@{
+    ViewData["Title"] = "Delete Equipment";
+}
+
+<div class="card form-card">
+    <h2>Confirm Delete</h2>
+    <p>Are you sure you want to permanently remove <strong>@Model.Name</strong> (<code>@Model.SerialNumber</code>)?</p>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div class="actions">
+            <button type="submit" class="btn btn-danger">Delete Permanently</button>
+            <a asp-action="Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

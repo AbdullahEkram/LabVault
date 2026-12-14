@@ -1,0 +1,39 @@
+@model EquipmentItem
+@{
+    ViewData["Title"] = "Equipment Details";
+}
+
+<div class="card detail-card">
+    <div class="page-header">
+        <h1>@Model.Name</h1>
+        <span class="badge @(Model.IsAvailable ? "badge-success" : "badge-warning")">
+            @(Model.IsAvailable ? "Available" : "Unavailable")
+        </span>
+    </div>
+
+    <dl class="detail-list">
+        <dt>Category</dt>
+        <dd>@Model.Category</dd>
+
+        <dt>Serial Number</dt>
+        <dd><code>@Model.SerialNumber</code></dd>
+
+        <dt>Quantity</dt>
+        <dd>@Model.Quantity</dd>
+
+        <dt>Condition</dt>
+        <dd>@Model.Condition</dd>
+
+        <dt>Added On</dt>
+        <dd>@Model.CreatedAt.ToString("yyyy-MM-dd")</dd>
+    </dl>
+
+    <div class="actions">
+        <a asp-action="Index" class="btn btn-outline">Back to Catalog</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit Item</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete Item</a>
+        }
+    </div>
+</div>
